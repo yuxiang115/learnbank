@@ -1,0 +1,218 @@
+{
+  "schema": "learnbank/v1",
+  "title": "LearnBank 自检题库（Python）",
+  "description": "每种题型各一题，既是格式范例（写题库时照着改），也是运行环境自检：Python 引擎能跑通这里的编程题，说明本机执行正常。",
+  "source": {
+    "book": "LearnBank 示例",
+    "chapter": 1,
+    "note": "由 LearnBank 自带"
+  },
+  "tags": [
+    "python",
+    "示例"
+  ],
+  "language": "python",
+  "estimatedMinutes": 10,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Python 中 `type(3 / 2)` 的结果是什么？",
+      "options": [
+        {
+          "id": "a",
+          "text": "`<class 'int'>`"
+        },
+        {
+          "id": "b",
+          "text": "`<class 'float'>`"
+        },
+        {
+          "id": "c",
+          "text": "`<class 'complex'>`"
+        }
+      ],
+      "answer": "b",
+      "explanation": "`/` 是真除法，即使能整除也返回浮点数：`3 / 2 == 1.5`。想要整数结果要用 `//`（向下取整除法）。",
+      "difficulty": 1,
+      "tags": [
+        "数值",
+        "运算符"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "multiple",
+      "prompt": "以下哪些是 Python 的**可变**对象？（多选）",
+      "options": [
+        "list",
+        "tuple",
+        "dict",
+        "str"
+      ],
+      "answer": [
+        "a",
+        "c"
+      ],
+      "explanation": "list 和 dict 可以原地修改；tuple 和 str 是不可变的，对它们做「修改」都会生成新对象。",
+      "difficulty": 1,
+      "tags": [
+        "对象模型"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "boolean",
+      "prompt": "Python 中的字符串 `str` 是不可变对象。",
+      "answer": true,
+      "explanation": "`s[0] = 'x'` 会报 `TypeError`。字符串的任何「修改」都返回新字符串。",
+      "difficulty": 1,
+      "tags": [
+        "对象模型"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "fill",
+      "prompt": "Python 用 {{1}} 关键字定义函数；函数没有写 `return` 时，默认返回 {{2}}。",
+      "answers": [
+        {
+          "accept": [
+            "def"
+          ]
+        },
+        {
+          "accept": [
+            "None",
+            "none"
+          ],
+          "ignoreCase": true
+        }
+      ],
+      "explanation": "`def` 定义函数；没有显式 `return`（或 `return` 后没有值）时返回 `None`。",
+      "difficulty": 1,
+      "tags": [
+        "函数"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "prompt": "简述 `list` 和 `tuple` 的区别，并各举一个适合使用的场景。",
+      "rubric": [
+        {
+          "anyOf": [
+            "可变",
+            "mutable",
+            "能改",
+            "可以修改"
+          ],
+          "label": "提到 list 可变"
+        },
+        {
+          "anyOf": [
+            "不可变",
+            "immutable",
+            "不能改"
+          ],
+          "label": "提到 tuple 不可变"
+        },
+        {
+          "anyOf": [
+            "场景",
+            "适合",
+            "用于",
+            "用作",
+            "例如",
+            "比如"
+          ],
+          "label": "给出了使用场景"
+        }
+      ],
+      "sampleAnswer": "list 是可变序列，适合内容会变化的数据，比如购物车；tuple 是不可变序列，适合固定不变的记录，比如坐标 (x, y)，也可以作为 dict 的键。",
+      "explanation": "核心区别是可变性：list 可原地增删改，tuple 不能。tuple 因为不可变，可以作为字典的键，也能表示「一条记录」。",
+      "difficulty": 2,
+      "tags": [
+        "对象模型"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "predict",
+      "prompt": "下面这段代码的输出是什么？",
+      "code": "xs = [1, 2, 3]\nys = xs\nys.append(4)\nprint(xs)\n",
+      "answer": [
+        "[1, 2, 3, 4]"
+      ],
+      "explanation": "`ys = xs` 只是让两个名字指向同一个列表对象，没有复制。`ys.append(4)` 原地修改了这个对象，所以 `xs` 看到的是 `[1, 2, 3, 4]`。",
+      "difficulty": 2,
+      "tags": [
+        "对象模型",
+        "引用"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "match",
+      "prompt": "把类型和它的特点配对。",
+      "pairs": [
+        {
+          "left": "list",
+          "right": "可变的有序序列"
+        },
+        {
+          "left": "tuple",
+          "right": "不可变的有序序列"
+        },
+        {
+          "left": "dict",
+          "right": "键到值的映射"
+        }
+      ],
+      "explanation": "list / tuple 是序列，区别在可变性；dict 是映射。",
+      "difficulty": 1,
+      "tags": [
+        "对象模型"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "code",
+      "prompt": "实现函数 `sum_squares(nums)`：返回列表 `nums` 中每个数平方后的总和。\n\n例如 `sum_squares([1, 2, 3])` 应返回 `14`。",
+      "starter": "def sum_squares(nums):\n    # TODO：返回每个数平方后的总和\n    return 0\n",
+      "harness": "import sys\nfrom solution import *\n\nnums = list(map(int, sys.stdin.read().split()))\nprint(sum_squares(nums))\n",
+      "solution": "def sum_squares(nums):\n    return sum(x * x for x in nums)\n",
+      "tests": [
+        {
+          "name": "示例 1",
+          "stdin": "1 2 3\n",
+          "expected": "14\n"
+        },
+        {
+          "name": "示例 2",
+          "stdin": "-2 2\n",
+          "expected": "8\n"
+        },
+        {
+          "name": "空输入",
+          "stdin": "",
+          "expected": "0\n",
+          "hidden": true
+        },
+        {
+          "name": "单个数",
+          "stdin": "5\n",
+          "expected": "25\n",
+          "hidden": true
+        }
+      ],
+      "hint": "可以用生成器表达式配合内置函数 `sum`。",
+      "explanation": "`sum(x * x for x in nums)` 用生成器逐个计算平方并累加；空列表时 `sum` 返回 0。",
+      "difficulty": 2,
+      "tags": [
+        "函数",
+        "列表"
+      ]
+    }
+  ]
+}

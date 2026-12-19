@@ -1,0 +1,10 @@
+node_modules/
+web/dist/
+# 浏览器运行库：Pyodide 由 npm start 同步，Go 引擎由 npm run engine:go 构建
+web/public/pyodide/
+web/public/go/
+.cache/
+data/progress.json
+data/*.tmp
+*.log
+.DS_Store

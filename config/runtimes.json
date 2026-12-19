@@ -1,0 +1,78 @@
+{
+  "go": {
+    "label": "Go",
+    "detect": [
+      [
+        "go",
+        "version"
+      ]
+    ],
+    "userFile": "solution.go",
+    "mainFile": "main.go",
+    "extraFiles": {
+      "go.mod": "module solution\n\ngo 1.21\n"
+    },
+    "prepare": [
+      [
+        "{bin}",
+        "mod",
+        "tidy"
+      ]
+    ],
+    "build": [
+      "{bin}",
+      "build",
+      "-o",
+      "{out}",
+      "."
+    ],
+    "run": [
+      "{out}"
+    ],
+    "fallbackPaths": [
+      "C:\\\\Program Files\\\\Go\\\\bin",
+      "${LOCALAPPDATA}\\\\Programs\\\\Go\\\\bin",
+      "/usr/local/go/bin",
+      "/opt/homebrew/bin"
+    ]
+  },
+  "python": {
+    "label": "Python",
+    "detect": [
+      [
+        "python",
+        "--version"
+      ],
+      [
+        "python3",
+        "--version"
+      ],
+      [
+        "py",
+        "-3",
+        "--version"
+      ]
+    ],
+    "userFile": "solution.py",
+    "mainFile": "main.py",
+    "run": [
+      "{bin}",
+      "main.py"
+    ]
+  },
+  "javascript": {
+    "label": "JavaScript (Node.js)",
+    "detect": [
+      [
+        "node",
+        "--version"
+      ]
+    ],
+    "userFile": "solution.js",
+    "mainFile": "main.js",
+    "run": [
+      "{bin}",
+      "main.js"
+    ]
+  }
+}

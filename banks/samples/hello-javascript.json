@@ -1,0 +1,91 @@
+{
+  "schema": "learnbank/v1",
+  "title": "LearnBank 自检题库（JavaScript）",
+  "description": "用来确认 JavaScript 浏览器引擎（Web Worker + Node 风格环境）工作正常：读代码题会实际运行核对输出，编程题可以直接运行。",
+  "source": {
+    "book": "LearnBank 示例",
+    "chapter": 3,
+    "note": "由 LearnBank 自带"
+  },
+  "tags": [
+    "javascript",
+    "示例"
+  ],
+  "language": "javascript",
+  "estimatedMinutes": 5,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "JavaScript 中 `typeof null` 的结果是什么？",
+      "options": [
+        {
+          "id": "a",
+          "text": "`\"object\"`"
+        },
+        {
+          "id": "b",
+          "text": "`\"null\"`"
+        },
+        {
+          "id": "c",
+          "text": "`\"undefined\"`"
+        }
+      ],
+      "answer": "a",
+      "explanation": "`typeof null === \"object\"` 是早期实现遗留的著名 bug；判断空值请用 `value === null`。",
+      "difficulty": 1,
+      "tags": [
+        "类型"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "predict",
+      "prompt": "下面这段代码的输出是什么？",
+      "code": "const nums = [1, 2, 3];\nconst doubled = nums.map((n) => n * 2);\nconsole.log(doubled.length, doubled[2]);\n",
+      "answer": [
+        "3 6\n"
+      ],
+      "explanation": "`map` 返回等长新数组 `[2, 4, 6]`，`console.log` 的多个参数用空格分隔，所以输出 `3 6`。",
+      "difficulty": 1,
+      "tags": [
+        "数组",
+        "读代码"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "code",
+      "prompt": "实现函数 `sum(a, b)`，返回两数之和。\n\n输入格式：一行两个整数，以空格分隔。",
+      "starter": "function sum(a, b) {\n  // TODO：返回 a + b\n  return 0;\n}\n\nmodule.exports = { sum };\n",
+      "harness": "const { sum } = require('./solution.js');\nconst [a, b] = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\nconsole.log(sum(a, b));\n",
+      "solution": "function sum(a, b) {\n  return a + b;\n}\n\nmodule.exports = { sum };\n",
+      "tests": [
+        {
+          "name": "示例 1",
+          "stdin": "1 2\n",
+          "expected": "3\n"
+        },
+        {
+          "name": "示例 2",
+          "stdin": "-5 5\n",
+          "expected": "0\n"
+        },
+        {
+          "name": "隐藏用例",
+          "stdin": "100 23\n",
+          "expected": "123\n",
+          "hidden": true
+        }
+      ],
+      "hint": "直接 `return a + b;` 即可。",
+      "explanation": "驱动代码用 `require('./solution.js')` 拿到你导出的函数，再从标准输入读两个数。",
+      "difficulty": 1,
+      "tags": [
+        "函数",
+        "模块"
+      ]
+    }
+  ]
+}

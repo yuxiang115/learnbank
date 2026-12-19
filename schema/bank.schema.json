@@ -1,0 +1,372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learnbank.local/schema/bank.schema.json",
+  "title": "LearnBank Question Bank",
+  "description": "题库文件格式（learnbank/v1）。一个 JSON 文件 = 一个题库（通常对应一本书的一章）。",
+  "type": "object",
+  "required": [
+    "schema",
+    "title",
+    "questions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "learnbank/v1",
+      "description": "格式版本，固定值"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "题库标题，例如「第 1 章 入门」"
+    },
+    "description": {
+      "type": "string",
+      "description": "这个题库覆盖的内容"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "资料来源，用于在书架上归类",
+      "properties": {
+        "book": {
+          "type": "string",
+          "description": "书名 / 课程名（书架按它分组）"
+        },
+        "author": {
+          "type": "string"
+        },
+        "chapter": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "章节序号或编号，例如 1 或 \"1.2\""
+        },
+        "section": {
+          "type": "string",
+          "description": "小节标题"
+        },
+        "pages": {
+          "type": "string",
+          "description": "页码范围，例如 \"12-34\""
+        },
+        "url": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "language": {
+      "type": "string",
+      "description": "本库代码题的默认语言（go / python / javascript …）"
+    },
+    "estimatedMinutes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/question"
+      }
+    }
+  },
+  "$defs": {
+    "question": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "prompt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "description": "题库内唯一，建议 q1、q2…"
+        },
+        "type": {
+          "enum": [
+            "single",
+            "multiple",
+            "boolean",
+            "fill",
+            "short",
+            "predict",
+            "match",
+            "code"
+          ]
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "题干，支持 Markdown 与代码块"
+        },
+        "explanation": {
+          "type": "string",
+          "description": "解析，答完后展示（为什么选这个答案）"
+        },
+        "hint": {
+          "type": "string",
+          "description": "提示，做题时可点「看提示」"
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "知识点标签，用于统计薄弱点"
+        },
+        "points": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "description": "选项：可写字符串数组（id 依次为 a,b,c…），或 [{id, text}]",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "text"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "answer": {
+          "description": "single: 选项 id；multiple: 选项 id 数组；boolean: true/false；predict: 可接受输出（字符串或数组）",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "answers": {
+          "type": "array",
+          "minItems": 1,
+          "description": "fill：每个空格的判分规则，顺序对应 prompt 中的 {{1}}、{{2}}…",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "accept"
+            ],
+            "properties": {
+              "accept": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "可接受的答案写法"
+              },
+              "ignoreCase": {
+                "type": "boolean"
+              },
+              "regex": {
+                "type": "boolean",
+                "description": "true 时 accept 里的每一项都当作正则表达式（需完整匹配）"
+              }
+            }
+          }
+        },
+        "rubric": {
+          "type": "array",
+          "description": "short：评分点。全部命中算正确，部分命中算部分正确",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "anyOf"
+            ],
+            "properties": {
+              "anyOf": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "命中任意一个关键词即算达到该评分点"
+              },
+              "label": {
+                "type": "string",
+                "description": "该评分点的说明，判分后展示"
+              }
+            }
+          }
+        },
+        "sampleAnswer": {
+          "type": "string",
+          "description": "short：参考答案"
+        },
+        "pairs": {
+          "type": "array",
+          "minItems": 2,
+          "description": "match：配对项",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "left",
+              "right"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "left": {
+                "type": "string",
+                "minLength": 1
+              },
+              "right": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "code": {
+          "type": "string",
+          "description": "predict：需要阅读的代码"
+        },
+        "language": {
+          "type": "string",
+          "description": "predict / code：语言，缺省用题库的 language"
+        },
+        "starter": {
+          "type": "string",
+          "description": "code：初始代码（学习者在此基础上编写）"
+        },
+        "harness": {
+          "type": "string",
+          "description": "code：可选的隐藏驱动代码（读取 stdin、调用学习者的函数并打印结果）。没有 harness 时 starter 必须是完整程序"
+        },
+        "solution": {
+          "type": "string",
+          "description": "code：参考答案，校验器用它验证测试用例，学习者通过后可查看"
+        },
+        "mode": {
+          "enum": [
+            "write",
+            "fix"
+          ],
+          "description": "code：write = 编写；fix = 调试修复有 bug 的代码"
+        },
+        "bugHint": {
+          "type": "string",
+          "description": "code + fix：指出 bug 在哪"
+        },
+        "tests": {
+          "type": "array",
+          "minItems": 1,
+          "description": "code：测试用例（stdin → 期望 stdout）",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "stdin",
+              "expected"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "stdin": {
+                "type": "string"
+              },
+              "expected": {
+                "type": "string"
+              },
+              "hidden": {
+                "type": "boolean",
+                "description": "true：提交时才运行"
+              }
+            }
+          }
+        },
+        "timeLimitMs": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 20000
+        },
+        "compare": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "输出比较方式（code / predict）",
+          "properties": {
+            "ignoreCase": {
+              "type": "boolean"
+            },
+            "ignoreOrder": {
+              "type": "boolean",
+              "description": "按行比较，忽略行的顺序"
+            },
+            "floatTolerance": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "数值按此误差比较"
+            }
+          }
+        },
+        "skipVerify": {
+          "type": "boolean",
+          "description": "true：校验器不运行本题（输出不确定或依赖外部环境时使用）"
+        },
+        "engine": {
+          "enum": ["auto", "browser", "local"],
+          "description": "code：在哪里运行。auto = 浏览器引擎优先、本机兜底；local = 必须用本机工具链（框架题、需要真实编译器时）"
+        }
+      }
+    }
+  }
+}
