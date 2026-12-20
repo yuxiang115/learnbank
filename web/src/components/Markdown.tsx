@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo, useRef } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
@@ -70,10 +70,16 @@ function fillComponents(render: (index: number) => React.ReactNode): Components 
 }
 
 export function FillMarkdown({ text, renderBlank }: { text: string; renderBlank: (index: number) => React.ReactNode }) {
-  const source = text.replace(/\{\{(\d+)\}\}/g, (_, n) => `\uE000${n}\uE001`);
+  // react-markdown treats `components` entries as component types. A fresh function on every render makes React
+  // unmount and remount the whole subtree, which steals focus from the blank inputs after each keystroke — so the
+  // map is built once and always calls the latest renderBlank through a ref.
+  const renderRef = useRef(renderBlank);
+  renderRef.current = renderBlank;
+  const components = useMemo(() => fillComponents((index) => renderRef.current(index)), []);
+  const source = useMemo(() => text.replace(/\{\{(\d+)\}\}/g, (_, n) => `\uE000${n}\uE001`), [text]);
   return (
     <div className="md">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={rehypePlugins} components={fillComponents(renderBlank)}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={rehypePlugins} components={components}>
         {source}
       </ReactMarkdown>
     </div>
